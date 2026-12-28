@@ -102,3 +102,24 @@ public function getSku(): string
 
 and running php q2-inheritance/index.php produces
 Fatal error: Cannot override final method Product::getSku()
+
+## Question 3: Polymorphism (Checkout Payment Methods)
+
+### How to Run
+```bash
+php q3-polymorphism/index.php
+
+checkout() accepts any PaymentMethod implementation and calls $method->getName() and $method->getFee($amount) without using if, switch, or instanceof. At runtime, PHP dispatches each call to the concrete object's own implementation, so MobileMoney (1% fee + 10-digit 0-prefixed validation), CardPayment (2.5% fee + last 4 digits), CashPayment (0 fee), and BankTransfer (GHS 3.50 flat fee) each return a different result while checkout() stays unchanged.
+
+Adding a New Payment Type (e.g., Gift Voucher)
+What to add: Create a new GiftVoucher class implementing PaymentMethod (with its own getName() and getFee(float $amount) logic), and include an instance of it in the payment methods array where you test/use it (such as q3-polymorphism/index.php).
+
+What not to change: Do not modify PaymentMethod or checkout()
+
+Question 3 Output
+Method: Mobile Money (MTN - 0241234567) | Amount: GHS 200.00 | Fee: GHS 2.00 | Total: GHS 202.00
+Method: Card ending in 4444 | Amount: GHS 200.00 | Fee: GHS 5.00 | Total: GHS 205.00
+Method: Cash | Amount: GHS 200.00 | Fee: GHS 0.00 | Total: GHS 200.00
+Method: Bank Transfer (GCB Bank) | Amount: GHS 200.00 | Fee: GHS 3.50 | Total: GHS 203.50
+Total fees: GHS 10.50
+Rejected invalid mobile money number: Phone number must be 10 digits starting with 0.

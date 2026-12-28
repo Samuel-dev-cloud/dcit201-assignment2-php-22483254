@@ -117,9 +117,48 @@ What to add: Create a new GiftVoucher class implementing PaymentMethod (with its
 What not to change: Do not modify PaymentMethod or checkout()
 
 Question 3 Output
+```
 Method: Mobile Money (MTN - 0241234567) | Amount: GHS 200.00 | Fee: GHS 2.00 | Total: GHS 202.00
 Method: Card ending in 4444 | Amount: GHS 200.00 | Fee: GHS 5.00 | Total: GHS 205.00
 Method: Cash | Amount: GHS 200.00 | Fee: GHS 0.00 | Total: GHS 200.00
 Method: Bank Transfer (GCB Bank) | Amount: GHS 200.00 | Fee: GHS 3.50 | Total: GHS 203.50
 Total fees: GHS 10.50
 Rejected invalid mobile money number: Phone number must be 10 digits starting with 0.
+
+## Question 4: Abstraction (Report Exporters)
+
+### How to Run
+```bash
+php q4-abstraction/index.php
+```
+
+Why export() is final while formatHeader() and formatRow() are abstract
+export() defines the fixed Template Method skeleton (header → rows → footer) so subclasses cannot accidentally skip or reorder the export pipeline. formatHeader() and formatRow() are abstract because each format (csv vs md) has its own syntax and must be implemented by concrete exporters.
+
+Exportable (interface): Defines the public export contract (export(), getFileExtension()) that any exporter must satisfy, enabling saveReport() to accept any exportable type.   ReportExporter (abstract class): Shares state ($title, $date), enforces the final export() workflow, and provides default footer formatting while delegating format-specific lines to subclasses.   Timestampable (trait): Provides reusable timestamp generation (stamp()) without forcing inheritance hierarchies.
+
+Output for Question 4
+```
+=== CSV EXPORT ===
+"Student","Lab1","Lab2"
+"Ama Mensah","18","19"
+"Kojo Boateng","15","17"
+"Esi Owusu","20","19"
+Records: 3 | Generated on 2026-12-28
+Saved to: output/lab-scores.csv
+
+=== MARKDOWN EXPORT ===
+## Lab Scores Report
+
+| Student | Lab1 | Lab2 |
+| --- | --- | --- |
+| Ama Mensah | 18 | 19 |
+| Kojo Boateng | 15 | 17 |
+| Esi Owusu | 20 | 19 |
+
+*Records: 3 | Generated on 2026-12-28*
+Saved to: output/lab-scores.md
+
+Cannot instantiate ReportExporter: Cannot instantiate abstract class ReportExporter
+
+I used AI tools to help me uunderstand some concepts i missed in class and also help in getting the php 8.6

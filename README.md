@@ -59,3 +59,46 @@ $studentId mutation blocked: Cannot modify readonly property StudentRecord::$stu
 
 Make sure **PHP 8.x** is installed and available in your PATH (`php -v`). From the root folder of this repository (`dcit201-assignment2-php-22483254`), run:
 
+## Question 2: Inheritance (Campus Shop Products)
+
+### How to Run
+```bash
+php q2-inheritance/index.php
+```
+
+## Question 2 output
+Fresh Milk 1L (FD-010) - GHS 28.00 | Expires: 2026-11-15
+Jasmine Rice 5kg (FD-001) - GHS 120.00 | Expires: 2027-08-30
+Campus Kettle (EL-104) - GHS 210.00 | Warranty: 12 months
+Pixel 9a (SP-302) - GHS 4500.00 | Warranty: 24 months | Storage: 256GB
+
+--- Expiry Checks (today: 2026-12-28) ---
+FD-010 expired? true
+FD-001 expired? false
+
+--- Discount on SmartPhone (10%) ---
+Pixel 9a (SP-302) - GHS 4050.00 | Warranty: 24 months | Storage: 256GB
+
+--- Inheritance Checks ---
+bool(true)
+bool(true)
+bool(true)
+get_parent_class(SmartPhone): ElectronicItem
+get_parent_class(ElectronicItem): Product
+
+### Why `SmartPhone` can use `$this->name` but not `$this->sku`
+- **`$this->name` (`protected`):** Promoted as `protected string $name` on `Product`, so it is accessible inside `Product` and any subclass in its inheritance chain (`FoodItem`, `ElectronicItem`, and `SmartPhone`).
+- **`$this->sku` (`private`):** Promoted as `private string $sku` on `Product`, so PHP restricts access strictly to `Product` itself. `SmartPhone` (and `ElectronicItem` / `FoodItem`) cannot read or write `$this->sku` directly and must go through `getSku()` instead.
+
+### Overriding `getSku()` in `FoodItem`
+Temporarily adding an override of `getSku()` inside `FoodItem`:
+
+```php
+public function getSku(): string
+{
+    return 'OVERRIDE-SKU';
+}
+
+
+and running php q2-inheritance/index.php produces
+Fatal error: Cannot override final method Product::getSku()
